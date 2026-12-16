@@ -11,6 +11,7 @@ RELEASE_HDIUTIL="${RELEASE_HDIUTIL:-/usr/bin/hdiutil}"
 RELEASE_SPCTL="${RELEASE_SPCTL:-/usr/sbin/spctl}"
 RELEASE_SECURITY="${RELEASE_SECURITY:-/usr/bin/security}"
 RELEASE_LIPO="${RELEASE_LIPO:-/usr/bin/lipo}"
+RELEASE_SWIFTC="${RELEASE_SWIFTC:-/usr/bin/xcrun}"
 # shellcheck source=Scripts/release-validation-lib.sh
 source "$ROOT/Scripts/release-validation-lib.sh"
 TEAM="" IDENTITY="" PROFILE="" OUTPUT="" EXISTING="" MANIFEST="" MODE="" MODE_COUNT=0
@@ -178,22 +179,63 @@ desktop_widgets_require_accepted_notarization "$TMP/app-notary.log" App || { /us
 "$RELEASE_XCRUN" stapler validate "$APP"
 "$RELEASE_SPCTL" --assess --type execute --verbose "$APP"
 
+# The recipient launches one native setup app. Embed the already notarized
+# payload as a ZIP so the installer can stage it without changing its seal.
+SETUP="$TMP/Install Desktop Widgets.app"
+/bin/mkdir -p "$SETUP/Contents/MacOS" "$SETUP/Contents/Resources"
+/usr/bin/ditto -c -k --keepParent "$APP" "$SETUP/Contents/Resources/DesktopWidgets.zip"
+SETUP_INFO="$SETUP/Contents/Info.plist"
+/usr/bin/plutil -create xml1 "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleIdentifier -string "$APP_ID.installer" "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleExecutable -string DesktopWidgetsInstaller "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleName -string 'Install Desktop Widgets' "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleDisplayName -string 'Install Desktop Widgets' "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundlePackageType -string APPL "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleShortVersionString -string "$(plist_value "$APP/Contents/Info.plist" CFBundleShortVersionString)" "$SETUP_INFO"
+/usr/bin/plutil -insert CFBundleVersion -string "$(plist_value "$APP/Contents/Info.plist" CFBundleVersion)" "$SETUP_INFO"
+/usr/bin/plutil -insert LSMinimumSystemVersion -string 14.0 "$SETUP_INFO"
+/usr/bin/plutil -insert PayloadTeam -string "$TEAM" "$SETUP_INFO"
+/usr/bin/plutil -insert PayloadAppID -string "$APP_ID" "$SETUP_INFO"
+/usr/bin/plutil -insert PayloadWidgetID -string "$EXT_ID" "$SETUP_INFO"
+/usr/bin/plutil -insert PayloadGroup -string "$GROUP" "$SETUP_INFO"
+if [[ -f "$APP/Contents/Resources/AppIcon.icns" ]]; then
+    /usr/bin/ditto "$APP/Contents/Resources/AppIcon.icns" "$SETUP/Contents/Resources/AppIcon.icns"
+    /usr/bin/plutil -insert CFBundleIconFile -string AppIcon "$SETUP_INFO"
+fi
+shopt -s nullglob
+setup_sources=("$ROOT"/Installer/*.swift)
+shopt -u nullglob
+[[ ${#setup_sources[@]} -gt 0 ]] || { echo 'Installer Swift source is missing' >&2; exit 1; }
+for architecture in arm64 x86_64; do
+    run_logged "setup-$architecture" "$RELEASE_SWIFTC" swiftc -parse-as-library -O -target "$architecture-apple-macos14.0" "${setup_sources[@]}" "$ROOT/Shared/Styling/WidgetTypography.swift" -o "$TMP/DesktopWidgetsInstaller.$architecture"
+done
+"$RELEASE_LIPO" -create "$TMP/DesktopWidgetsInstaller.arm64" "$TMP/DesktopWidgetsInstaller.x86_64" -output "$SETUP/Contents/MacOS/DesktopWidgetsInstaller"
+"$RELEASE_CODESIGN" --force --timestamp --options runtime --sign "$CERT_SHA" "$SETUP"
+"$RELEASE_CODESIGN" --verify --strict --deep "$SETUP"
+[[ "$(signed_team "$SETUP")" == "$TEAM" ]]
+"$RELEASE_CODESIGN" -dv --verbose=4 "$SETUP" 2> "$TMP/setup-signature.txt"
+/usr/bin/grep -Eq '^Authority=Developer ID Application:' "$TMP/setup-signature.txt"
+/usr/bin/grep -Eq '^Timestamp=' "$TMP/setup-signature.txt"
+/usr/bin/grep -Eq '^Runtime Version=|flags=.*runtime' "$TMP/setup-signature.txt"
+setup_architectures="$("$RELEASE_LIPO" -archs "$SETUP/Contents/MacOS/DesktopWidgetsInstaller")"
+[[ " $setup_architectures " == *" arm64 "* && " $setup_architectures " == *" x86_64 "* ]]
+/usr/bin/ditto -c -k --keepParent "$SETUP" "$TMP/setup.zip"
+run_logged setup-notary "$RELEASE_XCRUN" notarytool submit "$TMP/setup.zip" --keychain-profile "$PROFILE" --wait --output-format json
+desktop_widgets_require_accepted_notarization "$TMP/setup-notary.log" Setup || { /usr/bin/ditto "$TMP/setup-notary.log" "$DIAGNOSTICS"; exit 1; }
+"$RELEASE_XCRUN" stapler staple "$SETUP"
+"$RELEASE_XCRUN" stapler validate "$SETUP"
+"$RELEASE_SPCTL" --assess --type execute --verbose "$SETUP"
+
 /bin/mkdir "$TMP/disk"
-/usr/bin/ditto "$APP" "$TMP/disk/Desktop Widgets.app"
-/bin/ln -s /Applications "$TMP/disk/Applications"
+/usr/bin/ditto "$SETUP" "$TMP/disk/Install Desktop Widgets.app"
 cat > "$TMP/disk/READ ME.txt" <<'INSTRUCTIONS'
 DESKTOP WIDGETS — macOS 14 or later
 
-First installation:
-Drag Desktop Widgets.app to Applications, open the installed copy once, then eject this disk image. Control-click the desktop, choose Edit Widgets, and add your widgets. Choose a theme in Appearance and a city in the Weather widget editor. Calendar access is optional. No Xcode or developer sign-in is needed.
+Double-click Install Desktop Widgets.app and follow its prompts. It checks any older installation, backs up the app, disables its old automatic refresh, and installs the signed Desktop Widgets app. Open the installed copy once, then eject this disk image. No Xcode or developer sign-in is needed.
 
-Manual updates:
-Quit Desktop Widgets. Replace the existing app in the SAME Applications folder and open the updated copy. If your old copy is in your home folder's Applications, replace it there instead of using this image's shortcut to /Applications. Keep your widgets and preferences. Settings normally remain when the signing team, app, extension and App Group identities match. Do not delete app data or create a second installed copy.
+If the old app and this release have matching identities, your existing widgets and settings can continue in place. When identities differ, setup can offer to carry over supported appearance choices, but macOS may require you to add or configure widgets again and grant Calendar access. The installer keeps the previous app and data for recovery.
 
-Switching from the old Xcode/source installer:
-Before installing, run Disable Automatic Refresh.command from the old installer. Its saved copy is in ~/Library/Application Support/Desktop Widgets/Installer (Finder > Go > Go to Folder can open that folder). Let any current refresh finish, then quit the app. Ask the sender to confirm that this release preserves your installed identifiers. Different signing accounts can require adding widgets again, reapplying appearance choices, and granting Calendar access. Retain a backup of the old app and its data; stop using its Install/Refresh/Enable commands.
-
-This release has no automatic updater and needs no weekly rebuilding. For a newer version, use the signed download supplied by the release provider.
+For future manual updates, download the newer signed image and run its setup app. Stop using the old Xcode install, refresh, and automatic refresh commands. This release needs no weekly rebuilding.
 INSTRUCTIONS
 "$RELEASE_HDIUTIL" create -volname 'Desktop Widgets' -srcfolder "$TMP/disk" -format UDZO -ov "$TMP/Desktop-Widgets.dmg"
 "$RELEASE_CODESIGN" --force --timestamp --sign "$CERT_SHA" "$TMP/Desktop-Widgets.dmg"

@@ -59,9 +59,9 @@ docs/                     Widget and design-system documentation
 
 ## Notarized download and manual updates
 
-Recipients of a notarized `.dmg` drag **Desktop Widgets.app** into **Applications**, open it once, and add widgets through the desktop’s **Edit Widgets** menu. No Xcode, developer sign-in, or weekly rebuilding is needed. For an update, quit the app and replace it in the same Applications folder; keep the widgets and app data.
+Open the signed disk image and double-click **Install Desktop Widgets** (macOS 14+). Choose **Install** or **Update**. When the installed app opens, eject the disk image. Add widgets through **Edit Widgets** on the desktop. No Xcode, developer sign-in or weekly rebuilding is needed.
 
-Before switching from the source installer, disable its automatic refresh and compare the installed app’s signing team and identifiers. Matching identities preserve settings where possible; different Apple teams cannot share the same App Group. See the [installation guide](Installation%20Guide.md) for migration and [Developer ID release guide](docs/Paid-Distribution-Path.md) for signing, notarization, packaging and acceptance checks. No automatic updater is included.
+Setup backs up the old app, retires its refresh schedule and upgrades it in place. It offers to transfer supported appearance choices across signing accounts. macOS may require adding widgets again when the app identity changes. See the [installation guide](Installation%20Guide.md) for migration and recovery and the [Developer ID release guide](docs/Paid-Distribution-Path.md) for release checks. Updates remain manual.
 
 ## Friendly personal installation
 

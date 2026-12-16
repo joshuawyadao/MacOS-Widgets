@@ -147,6 +147,8 @@ sync_installation_source() {
         "DesktopWidgetsExtension"
         "DesktopWidgetsTests"
         "Shared"
+        "Installer"
+        "InstallerTests"
         "Scripts"
         "docs"
         "Install Desktop Widgets.command"

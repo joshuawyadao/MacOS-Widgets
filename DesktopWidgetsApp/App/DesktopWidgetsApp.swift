@@ -1,8 +1,16 @@
 import AppKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct DesktopWidgetsApp: App {
+    init() {
+        if DesktopWidgetsInstallationStatus.current().isDeveloperIDRelease,
+           AppearanceTransfer.importIfNeeded(arguments: CommandLine.arguments, store: .live) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

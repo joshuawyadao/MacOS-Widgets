@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Security fixes are applied to the latest commit on `main`. This project distributes source for local Personal Team builds rather than supported release binaries.
+Security fixes are applied to the latest commit on `main`. For signed downloads, use the newest official Desktop Widgets release. Include the app build number and specify whether the issue affects setup, the installed app, the widget extension or the Personal Team scripts.
 
 ## Reporting a vulnerability
 

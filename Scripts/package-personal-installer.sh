@@ -14,6 +14,8 @@ readonly PACKAGE_ITEMS=(
     "DesktopWidgetsExtension"
     "DesktopWidgetsTests"
     "Shared"
+    "Installer"
+    "InstallerTests"
     "Scripts"
     "docs"
     "Install Desktop Widgets.command"

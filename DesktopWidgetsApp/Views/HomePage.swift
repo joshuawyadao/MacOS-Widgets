@@ -103,7 +103,7 @@ struct HomePage: View {
                 Text(status.isDeveloperIDRelease
                      ? (status.isReady
                         ? "Desktop Widgets is installed. Add your widgets from the desktop’s Edit Widgets menu."
-                        : "Drag Desktop Widgets from the download into Applications, then open that installed copy before adding widgets.")
+                        : "Open Install Desktop Widgets on the disk image to set up your app before adding widgets.")
                      : (status.isReady
                         ? "Desktop Widgets is in your Applications folder and has the shared signing setup its widgets need."
                         : "Double-click Install Desktop Widgets.command in the folder you received. It will explain any one-time Xcode step."))
@@ -230,7 +230,7 @@ struct HomePage: View {
                 number: 1,
                 title: "Install once",
                 detail: installationStatus.isDeveloperIDRelease
-                    ? "Open the downloaded disk image, drag Desktop Widgets into Applications, and open it there."
+                    ? "Open the disk image and double-click Install Desktop Widgets. Setup opens the installed app for you."
                     : "Double-click Install Desktop Widgets.command. If asked, add your Apple Account in Xcode; the installer never sees your password."
             )
 
@@ -250,7 +250,7 @@ struct HomePage: View {
                 number: 4,
                 title: installationStatus.isDeveloperIDRelease ? "Update when you choose" : "Let maintenance stay easy",
                 detail: installationStatus.isDeveloperIDRelease
-                    ? "When you receive a newer version, quit Desktop Widgets and replace the app in the same Applications folder. Keep your placed widgets and settings; no weekly rebuild or developer sign-in is needed."
+                    ? "For updates, open the new disk image and run Install Desktop Widgets. Leave your widgets in place. No weekly rebuild or developer sign-in is needed."
                     : "Choose automatic maintenance during installation. A tiny daily check exits immediately unless free signing has less than 48 hours left. Refresh Desktop Widgets.command remains the manual fallback if Xcode ever needs attention."
             )
         }

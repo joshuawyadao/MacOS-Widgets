@@ -61,20 +61,45 @@ mock-codesign)
             cat "$MOCK_FIXTURE/app-entitlements.plist"
         fi
     fi;;
-mock-lipo) echo 'x86_64 arm64';;
+mock-lipo)
+    if [[ "$1" == -create ]]; then
+        /usr/bin/printf 'mock universal setup binary\n' > "${!#}"
+    else
+        echo 'x86_64 arm64'
+    fi;;
+mock-swiftc)
+    [[ "${MOCK_FAIL:-}" != setup-build ]] || exit 1
+    while (($#)); do
+        if [[ "$1" == -o ]]; then /usr/bin/printf 'mock setup binary\n' > "$2"; break; fi
+        shift
+    done;;
 mock-xcrun)
     if [[ "$1" == notarytool ]]; then
-        if [[ "$2" == submit && "$3" == *.zip && "${MOCK_FAIL:-}" == app-notary ]]; then echo '{"status":"Invalid"}'; exit 0; fi
+        if [[ "$2" == submit && "$3" == */app.zip && "${MOCK_FAIL:-}" == app-notary ]]; then echo '{"status":"Invalid"}'; exit 0; fi
+        if [[ "$2" == submit && "$3" == */setup.zip && "${MOCK_FAIL:-}" == setup-notary ]]; then echo '{"status":"Invalid"}'; exit 0; fi
         if [[ "$2" == submit && "$3" == *.dmg && "${MOCK_FAIL:-}" == dmg-notary ]]; then echo '{"status":"Invalid"}'; exit 0; fi
         echo '{"status":"Accepted"}'
     fi;;
 mock-hdiutil)
-    printf 'mock disk image\n' > "${!#}";;
+    image_output="${!#}"
+    if [[ "$1" == create ]]; then
+        while (($#)); do
+            if [[ "$1" == -srcfolder ]]; then
+                [[ -d "$2/Install Desktop Widgets.app" ]]
+                [[ -s "$2/Install Desktop Widgets.app/Contents/Resources/DesktopWidgets.zip" ]]
+                [[ ! -e "$2/Desktop Widgets.app" && ! -e "$2/Applications" ]]
+                /usr/bin/grep -Fq 'Double-click Install Desktop Widgets.app' "$2/READ ME.txt"
+                break
+            fi
+            shift
+        done
+    fi
+    printf 'mock disk image\n' > "$image_output";;
 mock-spctl) :;;
 esac
 MOCK
 chmod +x "$TMP/mock-tool"
-for kind in xcodebuild codesign xcrun hdiutil spctl security lipo; do
+for kind in xcodebuild codesign xcrun hdiutil spctl security lipo swiftc; do
     ln -s "$TMP/mock-tool" "$TMP/mock-$kind"
 done
 mkdir "$TMP/fixtures"
@@ -98,7 +123,7 @@ done
 /usr/libexec/PlistBuddy -c "Add :com.apple.security.network.client bool true" "$TMP/fixtures/widget-entitlements.plist"
 export MOCK_FIXTURE="$TMP/fixtures"
 export RELEASE_XCODEBUILD="$TMP/mock-xcodebuild" RELEASE_CODESIGN="$TMP/mock-codesign" RELEASE_XCRUN="$TMP/mock-xcrun"
-export RELEASE_HDIUTIL="$TMP/mock-hdiutil" RELEASE_SPCTL="$TMP/mock-spctl" RELEASE_SECURITY="$TMP/mock-security" RELEASE_LIPO="$TMP/mock-lipo"
+export RELEASE_HDIUTIL="$TMP/mock-hdiutil" RELEASE_SPCTL="$TMP/mock-spctl" RELEASE_SECURITY="$TMP/mock-security" RELEASE_LIPO="$TMP/mock-lipo" RELEASE_SWIFTC="$TMP/mock-swiftc"
 run_case() {
     local case_name="$1" result="$2"
     export MOCK_LOG="$TMP/$case_name.log" MOCK_FAIL="$case_name"
@@ -107,6 +132,10 @@ run_case() {
         [[ "$result" == success ]] || { echo "FAIL: $case_name accepted" >&2; exit 1; }
         [[ -s "$output" && -s "${output%.dmg}.identities.plist" ]]
         /usr/bin/grep -Eq 'mock-xcrun stapler staple .*DesktopWidgets.app' "$MOCK_LOG"
+        /usr/bin/grep -Eq 'mock-xcrun stapler staple .*Install Desktop Widgets.app' "$MOCK_LOG"
+        /usr/bin/grep -Eq 'mock-xcrun notarytool submit .*/setup.zip' "$MOCK_LOG"
+        /usr/bin/grep -Eq 'mock-swiftc swiftc -parse-as-library -O -target arm64-apple-macos14.0' "$MOCK_LOG"
+        /usr/bin/grep -Eq 'mock-swiftc swiftc -parse-as-library -O -target x86_64-apple-macos14.0' "$MOCK_LOG"
         /usr/bin/grep -Eq 'mock-codesign --force --timestamp --sign .*\.dmg' "$MOCK_LOG"
         /usr/bin/grep -Eq 'mock-xcrun stapler staple .*\.dmg' "$MOCK_LOG"
     else
@@ -126,6 +155,8 @@ run_case signature failure
 run_case export failure
 run_case archive failure
 run_case app-notary failure
+run_case setup-build failure
+run_case setup-notary failure
 run_case dmg-notary failure
 if /usr/bin/grep -Eq 'mock-xcrun notarytool|mock-hdiutil' "$TMP/archive.log"; then echo 'FAIL: continued after archive failure' >&2; exit 1; fi
 if /usr/bin/grep -Eq 'mock-hdiutil|mock-xcrun stapler' "$TMP/app-notary.log"; then echo 'FAIL: continued after app rejection' >&2; exit 1; fi

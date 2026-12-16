@@ -1,33 +1,24 @@
 # Install Desktop Widgets on Your Mac
 
-## Install from a notarized download
+## Install or update from the signed download
 
-Requires macOS 14 or later. Before installing over a previous Xcode/source build, follow **Switching from the source installer** below.
+Requires macOS 14 or later. Use the disk image that contains **Install Desktop Widgets** (build 22 or later). If you see only an app and an Applications arrow, get the newer download.
 
-1. Download the `.dmg` from the person providing your release and open it.
-2. Drag **Desktop Widgets.app** onto **Applications**. Open the installed app from Applications, rather than running it inside the disk image.
-3. Confirm the normal macOS first-open prompt, then eject the disk image.
-4. Control-click the desktop, choose **Edit Widgets**, search for **Desktop Widgets**, and add the widgets you want.
-5. Open **Appearance** to choose a coordinated style. Edit a Weather widget to choose your city. Calendar access is optional.
+1. Leave your widgets where they are. If you built the old app in Xcode, take a screenshot of your layout and note your Weather city before switching.
+2. Open the downloaded DMG and double-click **Install Desktop Widgets**. Confirm the normal macOS prompt and choose **Install** or **Update**.
+3. If setup detects a different app identity, it explains what may change. Allow access to the old app’s data if you want to bring over appearance settings. You can cancel or continue without importing if those settings are unavailable.
+4. Once Desktop Widgets opens, eject **Desktop Widgets** from Finder’s sidebar. Check **Appearance**, your widgets and your Weather city. Calendar access is optional.
+5. For a first installation or missing widgets, Control-click the desktop, choose **Edit Widgets** and search for **Desktop Widgets**. Give existing widgets time to refresh before removing any.
 
-This version needs no Xcode, developer-account sign-in, scheduled rebuild, or weekly renewal. If macOS cannot verify the app, ask the sender for a correctly signed and notarized download instead of disabling security checks.
-
-## Manual updates
-
-Compare the version/build in **Desktop Widgets → About DesktopWidgets** (the menu title may use the product name) with the supplied release notes. Quit the app, open the new disk image, then replace **the existing app in the same Applications folder**. If your current copy is in your home folder’s Applications, replace it there instead of creating a second copy in `/Applications`. Open the updated app and eject the disk image.
-
-Leave placed widgets and app data in place. Releases with the same signing team, app ID, extension ID, widget kinds and shared-settings group offer the best continuity. If widgets remain stale, reopen the app and give macOS time to update them before considering removal. Keep the prior release download for rollback; do not run two installed copies together.
+No Xcode, developer sign-in, scheduled rebuild or weekly renewal is needed. For a manual update, run the installer from the newer download. If macOS cannot verify the download, request a fresh signed copy and leave security checks enabled.
 
 ## Switching from the source installer
 
-Do this once before installing the notarized version:
+Setup checks both Applications folders, quits the old app normally, archives it and turns off its automatic refresh. No Terminal command is needed. It installs in the same location, or in your home Applications folder for a first install. Stop using the old Install, Refresh and Enable Automatic Refresh commands.
 
-1. Run **Disable Automatic Refresh.command** from the previous installer, or the saved copy in `~/Library/Application Support/Desktop Widgets/Installer`. This unloads only Desktop Widgets’ old refresh schedule. It keeps widgets and preferences.
-2. Quit Desktop Widgets. Ask the release provider to compare the signing team and identifiers of your installed app with the release; a build signed by your own free account may have a different identity from the provider’s release.
-3. If the identities match, replace the app in its current Applications folder. If they differ, note your theme and widget choices first. Move the old app out of Applications to a backup location before installing the new one; you may need to re-add widgets, reapply appearance choices, and grant Calendar access again. Do not delete anything from Library/Containers or Library/Group Containers.
-4. Stop using the old Install/Refresh/Enable Automatic Refresh commands. Updates now arrive as signed downloads.
+Matching identities let the app reuse the existing shared settings. If a different Apple account built the original, the installer can transfer the theme, text coverage and widget font overrides when readable. Existing choices in the new app take priority. macOS manages widget placement and editing options separately. You may need to add widgets again, edit them and grant Calendar access.
 
-New development helpers refuse to overwrite Developer ID releases. Older saved helper copies do not have that protection, so disabling the old schedule remains necessary. Container data is never automatically copied across Apple teams.
+If setup reports a refresh in progress, wait for it to finish and run setup again. If there are two copies, archive the extra copy outside Applications before retrying. A failed replacement may leave the old schedule off. The previous app ZIP is in `~/Library/Application Support/Desktop Widgets/Backups` (Finder → Go → Go to Folder). Keep it closed unless restoring. To restore, quit the new app, move it out of Applications and extract the backup into the original location. Old development builds may require renewed signing. The ZIP backs up the app only. Leave its original settings containers in place.
 
 ## Personal Team source installation
 

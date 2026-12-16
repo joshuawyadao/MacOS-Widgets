@@ -37,8 +37,8 @@ struct HelpAndPrivacyPage: View {
                 subtitle: "Updates are installed manually when you receive a new download."
             )
             Text("Keep Desktop Widgets in Applications. After installing, open it once, then Control-click the desktop and choose Edit Widgets.")
-            Text("To update, quit Desktop Widgets, open the new disk image, and replace the app in the same Applications folder. Leave your widgets on the desktop and keep your settings. Open the updated app, then eject the disk image.")
-            Text("If you previously used the Xcode installer, disable its automatic refresh before switching. When the signing account or app identifiers change, you may need to add the widgets again and reapply your appearance choices.")
+            Text("To update, open the new disk image and double-click Install Desktop Widgets. Leave your widgets in place. Eject the disk image once the updated app opens.")
+            Text("Setup turns off the old automatic refresh and backs up your previous app. If the signing account changed, you may need to add widgets again, check Appearance and allow Calendar access.")
             Text("This download does not need weekly rebuilding or developer sign-in. The version number in the app’s About window helps you compare downloads.")
                 .foregroundStyle(.secondary)
         }

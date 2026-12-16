@@ -495,3 +495,47 @@ struct WidgetTypographyApplier {
         requestReload()
     }
 }
+
+// The installer can pass only the six appearance choices. Never import an entire
+// defaults domain or turn command-line arguments into arbitrary preference keys.
+enum AppearanceTransfer {
+    static let argument = "--desktop-widgets-appearance"
+
+    static func choices(in values: [String: Any]) -> [String: String] {
+        var choices: [String: String] = [:]
+        let theme = WidgetTypographyStore.globalThemeKey
+        let coverage = WidgetTypographyStore.coverageKey
+        if let value = values[theme] as? String, WidgetTypographyTheme(rawValue: value) != nil {
+            choices[theme] = value
+        }
+        if let value = values[coverage] as? String, WidgetTypographyCoverage(rawValue: value) != nil {
+            choices[coverage] = value
+        }
+        for target in WidgetTypographyTarget.allCases {
+            let key = WidgetTypographyStore.overrideKeyPrefix + target.rawValue
+            if let value = values[key] as? String, let option = WidgetTypographyOverride(rawValue: value),
+               option != .followGlobal, option != .widgetFonts || target == .timeAndDate {
+                choices[key] = value
+            }
+        }
+        return choices
+    }
+
+    static func launchArguments(_ choices: [String: String]) throws -> [String] {
+        guard !choices.isEmpty else { return [] }
+        return [argument, try JSONEncoder().encode(choices).base64EncodedString()]
+    }
+
+    static func importIfNeeded(arguments: [String], store: WidgetTypographyStore) -> Bool {
+        guard let index = arguments.firstIndex(of: argument), index + 1 < arguments.count,
+              arguments[index + 1].utf8.count <= 2048,
+              let data = Data(base64Encoded: arguments[index + 1]),
+              let values = try? JSONDecoder().decode([String: String].self, from: data) else { return false }
+        var changed = false
+        for (key, value) in choices(in: values) where store.defaults.object(forKey: key) == nil {
+            store.defaults.set(value, forKey: key)
+            changed = true
+        }
+        return changed
+    }
+}
