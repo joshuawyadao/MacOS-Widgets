@@ -90,3 +90,12 @@ Read-only inspection of the final image passed image-integrity and strict signat
 The first signed archive exposed that `-xcconfig` values override command-line settings; the release script now generates a resolved configuration and regression tests check actual Xcode settings for both targets. Mocked release success/failure and identity-preservation tests also passed.
 
 **Still pending:** installation through the real delivery channel on a clean Mac, live widget discovery/theme/permissions checks, and replacement of an older installed release. Notarization and read-only validation do not establish those runtime outcomes. Keep their acceptance checklist entries open until tested.
+
+### 2026-12-16 — guided setup, 1.0.0 (22)
+
+Build 22 reuses the build 21 identity manifest. Apple accepted the app (`a6703c77-a046-4654-98a8-9699e63ea77f`), setup (`f8bb3fbe-1b50-43f6-96d6-d34783654d48`) and final disk image (`8a892bc4-160f-4a9c-97a1-8803ec17eaf0`). The first mounted image had owner-only installer permissions. The final image was repackaged with readable resources and executable directories and binaries for other accounts, then signed, notarized and stapled again. Keep the release workspace private and apply those modes only to distributable content.
+
+- `Desktop-Widgets.dmg` is 4,996,007 bytes. SHA-256 `9f24b64e07df084238b47b55e3b4cbe3262026c43fc4ddeb8f3875679476f8fb`.
+- All 133 macOS tests, setup fixtures, shell tests, real Xcode settings, Release build and metadata checks passed. The mounted image passed integrity checks. Gatekeeper, signatures and stapled tickets passed for all three items.
+- An isolated test used the installer’s actual payload and replacement code with a copy of a signed source build 21. Its backup extracted and verified, the identity matched and the upgraded build 22 verified. The real user installation was untouched. Scheduler failures and appearance imports were exercised with fixtures.
+- The full interactive flow, real cross-team permission prompts, placed widgets and recipient Mac remain unverified. Keep the corresponding acceptance checks open.

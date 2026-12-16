@@ -64,6 +64,7 @@ mock-codesign)
 mock-lipo)
     if [[ "$1" == -create ]]; then
         /usr/bin/printf 'mock universal setup binary\n' > "${!#}"
+        chmod 700 "${!#}"
     else
         echo 'x86_64 arm64'
     fi;;
@@ -87,6 +88,9 @@ mock-hdiutil)
             if [[ "$1" == -srcfolder ]]; then
                 [[ -d "$2/Install Desktop Widgets.app" ]]
                 [[ -s "$2/Install Desktop Widgets.app/Contents/Resources/DesktopWidgets.zip" ]]
+                [[ "$(stat -f '%Lp' "$2")" == 755 ]]
+                [[ "$(stat -f '%Lp' "$2/Install Desktop Widgets.app/Contents/MacOS/DesktopWidgetsInstaller")" == 755 ]]
+                [[ "$(stat -f '%Lp' "$2/Install Desktop Widgets.app/Contents/Resources/DesktopWidgets.zip")" == 644 ]]
                 [[ ! -e "$2/Desktop Widgets.app" && ! -e "$2/Applications" ]]
                 /usr/bin/grep -Fq 'Double-click Install Desktop Widgets.app' "$2/READ ME.txt"
                 break

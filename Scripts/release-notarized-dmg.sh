@@ -210,6 +210,9 @@ for architecture in arm64 x86_64; do
     run_logged "setup-$architecture" "$RELEASE_SWIFTC" swiftc -parse-as-library -O -target "$architecture-apple-macos14.0" "${setup_sources[@]}" "$ROOT/Shared/Styling/WidgetTypography.swift" -o "$TMP/DesktopWidgetsInstaller.$architecture"
 done
 "$RELEASE_LIPO" -create "$TMP/DesktopWidgetsInstaller.arm64" "$TMP/DesktopWidgetsInstaller.x86_64" -output "$SETUP/Contents/MacOS/DesktopWidgetsInstaller"
+# The build workspace stays private. The installer itself must be readable and
+# executable by recipients whose numeric user ID differs from the builder's.
+/bin/chmod -R a+rX "$SETUP"
 "$RELEASE_CODESIGN" --force --timestamp --options runtime --sign "$CERT_SHA" "$SETUP"
 "$RELEASE_CODESIGN" --verify --strict --deep "$SETUP"
 [[ "$(signed_team "$SETUP")" == "$TEAM" ]]
@@ -237,6 +240,7 @@ If the old app and this release have matching identities, your existing widgets 
 
 For future manual updates, download the newer signed image and run its setup app. Stop using the old Xcode install, refresh, and automatic refresh commands. This release needs no weekly rebuilding.
 INSTRUCTIONS
+/bin/chmod -R a+rX "$TMP/disk"
 "$RELEASE_HDIUTIL" create -volname 'Desktop Widgets' -srcfolder "$TMP/disk" -format UDZO -ov "$TMP/Desktop-Widgets.dmg"
 "$RELEASE_CODESIGN" --force --timestamp --sign "$CERT_SHA" "$TMP/Desktop-Widgets.dmg"
 "$RELEASE_CODESIGN" --verify --strict "$TMP/Desktop-Widgets.dmg"
