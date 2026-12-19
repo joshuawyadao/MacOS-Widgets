@@ -14,6 +14,9 @@ Make it easy to verify a Desktop Widgets change and distinguish automated build 
 - [x] Wire the guide check into Git checkouts and CI Verify. Preserve packaged source use and all existing native and archive checks.
 - [x] Run the documentation tests, the default unsigned verification script, whitespace and privacy checks. Report hosted, signed and recipient checks separately.
 - [x] Save the scoped topic branch for independent review. Leave merging and distribution to separate maintainer decisions.
+- [ ] Reproduce the PR #20 heading issue in a synthetic guide with a linked command name and a code example that looks like a link.
+- [ ] Preserve inline code text in heading anchors while excluding examples from link checks. Clarify the distinction in CONTRIBUTING.
+- [ ] Check valid and missing fragments, rerun the guide suite and unsigned verifier, then submit the revision for fresh CI and review.
 
 ## Open questions
 - None
