@@ -27,6 +27,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Check documentation and guide tests
+        run: |
+          python3 -IB Scripts/test-check-docs.py
+          python3 -IB Scripts/check-docs.py
+
       - name: Test installer and release safety
         run: |
           Scripts/test-personal-installation.sh

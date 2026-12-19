@@ -8,12 +8,12 @@ Make it easy to verify a Desktop Widgets change and distinguish automated build 
 
 ## Action items
 - [x] Inspect the current guides, previous release plan, Swift tests, local gate and hosted CI requirements at main revision 67b77a4.
-- [ ] Preserve the previous release plan. Link the current status, architecture, decisions, test scope and recovery evidence from README, AGENTS and CONTRIBUTING.
-- [ ] Extend the PR checklist with verification evidence, documentation impact, independent review and outstanding manual gates.
-- [ ] Validate tracked guide links, including decoded paths and anchors, without reading ignored files or following symlinks. Exercise failures with synthetic fixtures.
-- [ ] Wire the guide check into Git checkouts and CI Verify. Preserve packaged source use and all existing native and archive checks.
-- [ ] Run the documentation tests, the default unsigned verification script, whitespace and privacy checks. Report hosted, signed and recipient checks separately.
-- [ ] Save the scoped topic branch for independent review. Leave merging and distribution to separate maintainer decisions.
+- [x] Preserve the previous release plan. Link the current status, architecture, decisions, test scope and recovery evidence from README, AGENTS and CONTRIBUTING.
+- [x] Extend the PR checklist with verification evidence, documentation impact, independent review and outstanding manual gates.
+- [x] Validate tracked guide links, including decoded paths and anchors, without reading ignored files or following symlinks. Exercise failures with synthetic fixtures.
+- [x] Wire the guide check into Git checkouts and CI Verify. Preserve packaged source use and all existing native and archive checks.
+- [x] Run the documentation tests, the default unsigned verification script, whitespace and privacy checks. Report hosted, signed and recipient checks separately.
+- [x] Save the scoped topic branch for independent review. Leave merging and distribution to separate maintainer decisions.
 
 ## Open questions
 - None

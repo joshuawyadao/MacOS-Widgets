@@ -9,6 +9,8 @@ A native SwiftUI companion app and WidgetKit extension for four configurable des
 
 > **Project status:** Version 1.0 with a Developer ID notarized disk-image release workflow and a separate Personal Team source installer. A downloadable binary is ready only after signing, notarization, and the release acceptance checks succeed.
 
+[Current status and next checks](docs/Status.md) · [Architecture](#architecture) · [Engineering decisions](docs/Decisions.md) · [Working with agents](AGENTS.md)
+
 ![Time & Date, Weather, Battery, and Calendar widgets rendered in a two-by-two showcase](docs/images/widgets-preview.png)
 
 > The showcase is generated from the real SwiftUI widget views using deterministic synthetic weather, battery, and calendar data. It contains no personal device or account data.
@@ -34,6 +36,8 @@ The companion app adds a shared typography system with six curated themes, per-w
 - **Verification as a product contract:** behavior tests, rendering smoke tests, Release compilation, embedded-extension checks, App Intents metadata validation, privacy strings, entitlements, and coverage reporting run through one command.
 
 ## Architecture
+
+See [D-001](docs/Decisions.md#d-001-keep-calendar-text-out-of-widget-presentation) for Calendar privacy and [D-002](docs/Decisions.md#d-002-separate-build-verification-from-distribution) for the boundary between automated verification and distribution.
 
 ```mermaid
 flowchart LR
@@ -121,13 +125,13 @@ Free Personal Team provisioning is intended for local development and may requir
 
 ## Verification
 
-Run the complete local gate before committing:
+From a Git checkout with Xcode and Python 3.9 or later, run the complete local gate before committing:
 
 ```sh
 ./Scripts/verify-widgets.sh
 ```
 
-The script:
+The script includes contributor guide checks in a Git checkout. For a fast documentation pass, see [checking the guides](CONTRIBUTING.md#checking-the-guides). The complete gate also covers the following steps.
 
 1. Tests the safe runtime-refresh and Personal Team configuration contracts.
 2. Runs the complete `DesktopWidgetsTests` suite with code coverage.

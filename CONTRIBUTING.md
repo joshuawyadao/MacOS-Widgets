@@ -30,6 +30,26 @@ public issue.
 
 Do not commit Apple Team IDs, certificates, provisioning profiles, API credentials, personal calendar data, location history, or machine-specific Xcode state. The repository's ignored local configuration is the only appropriate place for account-specific signing values.
 
+## Checking the guides
+
+Run these commands at the root of a Git checkout with Python 3.9 or later. Stage new public files individually after reviewing them. The checker uses the Git index for membership and the working tree for content.
+
+```sh
+python3 -IB Scripts/test-check-docs.py
+python3 -IB Scripts/check-docs.py
+```
+
+The scripts check required guides, local inline links, images and simple Markdown headings. They skip online destinations and examples in code. They cannot establish factual accuracy. The source installer can run without Git metadata, so its verification omits this contributor-only step.
+
+## Review and handoff
+
+1. Describe the change, risks and affected guides. Update relevant docs and [current status](docs/Status.md) in the same PR or explain why no update is needed. Record consequential choices in the [decision log](docs/Decisions.md).
+2. Add focused regression tests for fixes. For configuration or presentation changes, test existing instances, defaults, accessibility and affected widget families. Check live permissions, installation and upgrades on a Mac when the change depends on them. Use synthetic fixtures in automation.
+3. Run the complete local gate. Verify **CI Verify** on the current ready PR, even for docs. Drafts skip the hosted job. Obtain independent implementation, design and coverage review. If hosted review is unavailable, record the local assessment as provisional and reconcile findings with the final hosted review before merging. Resolve blocking findings and conversations and recheck fixes after the last change.
+4. Identify any recovery steps and remaining manual acceptance work. Complete checks needed for stability before requesting explicit maintainer approval. Squash through the PR. A merge starts verification on main. Signing, distribution and rollback each require a separate decision.
+
+When reviewing dependencies, include the pinned Actions and Xcode toolchain. Check compatibility and the affected gates before upgrading. Record exceptions and a follow-up owner.
+
 ## Design constraints
 
 - Preserve established widget identities and configuration defaults unless a deliberate migration is documented.

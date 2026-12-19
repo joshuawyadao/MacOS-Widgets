@@ -14,4 +14,8 @@
 - [ ] I added or updated tests for behavior changes, or this change does not affect executable behavior.
 - [ ] I checked small, medium, and large widget families when presentation changed.
 - [ ] I excluded personal calendar/location data, Apple signing material, credentials, and machine-specific Xcode state.
-- [ ] I updated the relevant documentation.
+- [ ] I updated the affected documentation, status and decisions or explained why no changes were needed.
+
+## Review and recovery
+
+<!-- Record the revision checked, independent findings, unresolved risks, recovery plan and any manual acceptance still required. Keep raw logs and personal information out. -->
