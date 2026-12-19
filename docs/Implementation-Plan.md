@@ -1,22 +1,22 @@
 # Plan
 
-Preserve release tooling coverage and verify post-merge changes while tracking recipient acceptance separately.
+Make it easy to verify a Desktop Widgets change and distinguish automated build results from signed, live acceptance.
 
 ## Scope
-- In: Scoped CI enforcement, automated validation, meaningful orchestration regressions, and canonical verification documentation for MacOS Widgets.
-- Out: Product feature changes, deployment, paid services or account changes, personal data, physical-device operation, and release signing/publishing.
+- In: Contributor and agent guidance, current status, architecture decisions, a local documentation check with synthetic tests and the existing verification paths.
+- Out: App behavior, credentials, permissions, signing, installation, distribution, release approval and repository settings.
 
 ## Action items
-- [x] Read Paid-Distribution-Path and installation docs plus current release and CI regression checks.
-- [x] Confirm CI Verify remains required by the existing ruleset.
-- [x] Add main push verification alongside PR/manual checks while preserving unsigned Release/archive and mocked release coverage.
-- [x] Reuse existing identity/team/App Group tests; add cases only if a concrete uncovered contract is found.
-- [x] Run safe mocked release/shell/repository checks without signing credentials, install or widget reload.
-- [x] Update distribution acceptance status and README, then save and push the isolated release-workstream branch.
+- [x] Inspect the current guides, previous release plan, Swift tests, local gate and hosted CI requirements at main revision 67b77a4.
+- [x] Preserve the previous release plan. Link the current status, architecture, decisions, test scope and recovery evidence from README, AGENTS and CONTRIBUTING.
+- [x] Extend the PR checklist with verification evidence, documentation impact, independent review and outstanding manual gates.
+- [x] Validate tracked guide links, including decoded paths and anchors, without reading ignored files or following symlinks. Exercise failures with synthetic fixtures.
+- [x] Wire the guide check into Git checkouts and CI Verify. Preserve packaged source use and all existing native and archive checks.
+- [x] Run the documentation tests, the default unsigned verification script, whitespace and privacy checks. Report hosted, signed and recipient checks separately.
+- [x] Save the scoped topic branch for independent review. Leave merging and distribution to separate maintainer decisions.
+- [x] Reproduce the PR #20 heading issue in a synthetic guide with a linked command name and a code example that looks like a link.
+- [x] Preserve inline code text in heading anchors while excluding examples from link checks. Clarify the distinction in CONTRIBUTING.
+- [x] Check valid and missing fragments and rerun the guide suite and unsigned verifier. Require fresh CI and review on the resulting commit.
 
-## Discovery notes
-- Baseline: `94d5bba9405abdbc7a742b7d8744e3a616cca355` (`codex/notarized-dmg-release`), isolated from the original checkout.
-- Existing in-progress changes in original project folders remain untouched.
-- Missing hosting/account capabilities are reported as concrete limitations; they are not permission to weaken required checks.
-- Existing mocked release and installer/refresh regression scripts passed. No new identity test was added because the current script covers same-team identity replay, cross-team rejection, signed-app team/App Group mismatch, and resolved Xcode settings.
-- README and distribution acceptance guidance are updated; recipient installation, compatible-identity upgrade, and cross-team migration remain manual and unverified. The isolated branch is saved and pushed. Hosted configuration tests, Release build, unsigned archive and aggregate CI Verify passed: https://github.com/joshuawyadao/MacOS-Widgets/actions/runs/43938720957 .
+## Open questions
+- None

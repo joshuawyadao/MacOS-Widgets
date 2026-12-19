@@ -221,6 +221,11 @@ if grep -Eq 'DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}' "$PROJECT_PA
 fi
 readonly GIT_WORKTREE_ROOT="$(git -C "$PROJECT_ROOT" rev-parse --show-toplevel 2>/dev/null || true)"
 if [[ "$GIT_WORKTREE_ROOT" == "$PROJECT_ROOT" ]]; then
+    (
+        cd "$PROJECT_ROOT"
+        python3 -IB Scripts/test-check-docs.py
+        python3 -IB Scripts/check-docs.py
+    )
     if ! git -C "$PROJECT_ROOT" check-ignore --quiet Local.xcconfig; then
         echo "FAIL: Local.xcconfig must remain ignored by Git" >&2
         exit 1
@@ -230,7 +235,7 @@ if [[ "$GIT_WORKTREE_ROOT" == "$PROJECT_ROOT" ]]; then
         exit 1
     fi
 else
-    echo "Packaged source: skipping Git-only ignore checks."
+    echo "Packaged source: skipping Git-only documentation and ignore checks."
 fi
 require_contains "$PROJECT_ROOT/DesktopWidgetsApp/Info.plist" "DesktopWidgetsDevelopmentTeam" "companion-app signing status metadata"
 require_contains "$PROJECT_ROOT/DesktopWidgetsApp/Info.plist" "DesktopWidgetsRefreshCommandPath" "companion-app refresh helper metadata"
