@@ -46,6 +46,20 @@ class GuideTests(unittest.TestCase):
         self.stage()
         self.assertEqual(checker.check(self.root)[0], [])
 
+    def test_code_in_heading_contributes_text_without_linking_examples(self):
+        guide = self.root / "README.md"
+        source = (
+            "## Run `verify-widgets.sh`\n"
+            "[run](#run-verify-widgetssh)\n"
+            "## ``<Widget>`` options\n"
+            "[options](#widget-options)\n"
+            "Example: `[example](missing.md)`\n"
+        )
+        guide.write_text(source, encoding="utf-8")
+        self.assertEqual(checker.check(self.root)[0], [])
+        guide.write_text(source + "[wrong](#run)\n", encoding="utf-8")
+        self.assertEqual(checker.check(self.root)[0], ["README.md:6: missing heading"])
+
     def test_missing_required_and_missing_target(self):
         (self.root / "README.md").write_text("# Guide\n[old](missing.md)\n")
         (self.root / "docs/Decisions.md").unlink()

@@ -12,9 +12,10 @@ REQUIRED = {"README.md", "AGENTS.md", "CONTRIBUTING.md", "docs/Status.md", "docs
 LINK = re.compile(r"!?\[[^]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+[^)]*)?\)")
 HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+INLINE_CODE = re.compile(r"(`+)(.*?)\1")
 
 
-def visible(source):
+def outside_fences(source):
     marker = ""
     for number, line in enumerate(source.splitlines(), 1):
         fence = FENCE.match(line)
@@ -26,16 +27,18 @@ def visible(source):
                 marker = ""
             continue
         if not marker:
-            yield number, re.sub(r"(`+).*?\1", "", line)
+            yield number, line
 
 
 def anchors(source):
     found, counts = set(), {}
-    for _, line in visible(source):
+    for _, line in outside_fences(source):
         match = HEADING.match(line)
         if not match:
             continue
-        title = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", match.group(1))
+        # Code contributes literal text. Strip punctuation before interpreting markup.
+        title = INLINE_CODE.sub(lambda code: re.sub(r"[^\w\s-]", "", code[2]), match.group(1))
+        title = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", title)
         title = re.sub(r"<[^>]+>", "", title)
         slug = re.sub(r"\s+", "-", re.sub(r"[^\w\s-]", "", title.lower()).strip())
         if slug:
@@ -80,8 +83,8 @@ def check(root):
             problems.append("%s: tracked guide unreadable" % name)
     slugs = {name: anchors(content) for name, content in documents.items()}
     for source, content in documents.items():
-        for number, line in visible(content):
-            for match in LINK.finditer(line):
+        for number, line in outside_fences(content):
+            for match in LINK.finditer(INLINE_CODE.sub("", line)):
                 target = match.group(1) or match.group(2)
                 try:
                     parsed = urlsplit(target)

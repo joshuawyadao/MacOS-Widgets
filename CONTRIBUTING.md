@@ -39,7 +39,7 @@ python3 -IB Scripts/test-check-docs.py
 python3 -IB Scripts/check-docs.py
 ```
 
-The scripts check required guides, local inline links, images and simple Markdown headings. They skip online destinations and examples in code. They cannot establish factual accuracy. The source installer can run without Git metadata, so its verification omits this contributor-only step.
+The scripts check required guides, local inline links, images and simple Markdown headings. Inline code contributes text to heading anchors. The link check skips examples in code and online destinations. Reviewers still check factual accuracy. The source installer can run without Git metadata, so its verification omits this contributor-only step.
 
 ## Review and handoff
 
